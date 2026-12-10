@@ -7,8 +7,7 @@ Personal Claude Code skills, packaged as a Claude Code plugin and installable wi
 | `branch-subagents` | Coordinate subagents by role, all working in the current checkout and branch. |
 | `worktree-subagents` | Coordinate subagents by role, each writer in its own git worktree. |
 | `elephant-goldfish` | Spec and design review workflow (see the skill for details). |
-| `linear-issue` | Create a Linear issue in a given project, assigned to you, using Business Context / What / Acceptance Criteria. |
-| `pr-slack-announce` | Post a GitHub PR to Slack as a "New PR" review request. |
+| `linear-issue` | Create a Linear issue in a given project, assigned to you: problem and change in prose, then Scope, Out of scope and Done when. |
 
 ## Install
 

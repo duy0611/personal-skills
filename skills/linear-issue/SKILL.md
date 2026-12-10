@@ -1,17 +1,17 @@
 ---
 name: linear-issue
-description: Create a Linear issue in a given project, assigned to the user, with a short human-readable description in the Business Context / What / Acceptance Criteria format. Use this whenever the user asks to create, file, open, log or write a Linear issue or ticket, pastes a linear.app project link and describes work to track, or says things like "make a ticket for this", "add this to the X project in Linear", or "track this in Linear", even if they don't mention the template or assignment.
+description: Create a Linear issue in a given project, assigned to the user, with a short human-readable description that opens with the problem and the change in plain prose, then lists Scope, Out of scope and Done when. Use this whenever the user asks to create, file, open, log or write a Linear issue or ticket, pastes a linear.app project link and describes work to track, or says things like "make a ticket for this", "add this to the X project in Linear", or "track this in Linear", even if they don't mention the format or assignment.
 ---
 
 # Create a Linear issue
 
-The user wants tickets that a teammate can read in under a minute and understand **why** the work matters and **what** done looks like. Write for a human, not an agent.
+The user wants tickets a teammate can read in about a minute and come away knowing **why** the work matters, **what** we will do, **where the edges are**, and **what done looks like**. Write for a human, not an agent.
 
 ## 1. Work out the project
 
 The project changes from issue to issue, so never assume one from a previous ticket.
 
-- If the user gave a Linear project URL, e.g. `https://linear.app/<workspace>/project/installation-improvements-96791e58bc39/issues`, take the segment after `/project/` (`installation-improvements-96791e58bc39`) and pass it to `get_project`. The trailing hex is the project's slug id.
+- If the user gave a Linear project URL, e.g. `https://linear.app/<workspace>/project/example-project-0123456789ab/issues`, take the segment after `/project/` (`example-project-0123456789ab`) and pass it to `get_project`.
 - If they named the project, pass the name to `get_project`.
 - If there is no project at all, ask which project before creating anything.
 
@@ -23,36 +23,46 @@ Run `list_issues` filtered to the project with a short keyword `query` from the 
 
 ## 3. Write the issue
 
-**Title**: short and specific, imperative or noun phrase, no trailing period. E.g. "Validate GPU drivers before installer starts", not "Installer issue".
+**Title**: a verb-led statement of the outcome, specific enough to stand alone in a list. E.g. "Configure the build cache with Terraform", "Validate the config file before the service starts". Not "Cache issue" or "Terraform work".
 
-**Description**: use exactly this structure:
+**Description**: use this shape.
 
 ```markdown
-## Business Context
-<1–3 sentences: why this matters. Who is affected, what pain or risk exists today, what it costs (time, support load, failed installs, blocked customers).>
+<Paragraph 1 — the problem today. 1–3 short sentences: how it works now, and what that costs (manual steps, risk, no record, blocked people). Concrete, no headings.>
 
-## What
-<1–3 sentences or a few bullets: what we will change or build. Describe the outcome, not an implementation plan.>
+<Paragraph 2 — the change. 1–2 sentences: what we will do and the result it gives us, in plain words.>
 
-## Acceptance Criteria
-- [ ] <observable, testable condition>
-- [ ] <observable, testable condition>
+<Optional one line: links or pointers that matter — a decision record, design doc, branch, related issue.>
+
+## Scope
+
+* <a concrete decision or piece of work, stated as a fact: "One read-only account per team.">
+* <...>
+
+## Out of scope
+
+* <something a reader might assume is included, and isn't. Add a short reason or "Deferred" where useful.>
+
+## Done when
+
+* <an observable result someone can check>
+* <...>
 ```
 
-Guidelines, and why:
-- **Short.** Aim for roughly 60–150 words total. Long tickets don't get read; the reader should get the point from a skim.
-- **Why before what.** Business Context exists so a reviewer can judge priority without asking. Ground it in the user's words; don't invent metrics or customers they didn't mention.
-- **Plain language.** Short sentences, no filler ("This ticket aims to..."), consistent terms.
-- **Acceptance criteria are checkable.** 2–5 items, each something a person could verify ("Installer exits with a clear error if X is missing"), not vague goals ("Better UX").
-- If the user supplied implementation details, logs, or file paths worth keeping, put them in a collapsible section at the end so they don't crowd the human part:
+Why this shape works:
+- **No "Business Context" heading.** The two opening paragraphs carry the why and the what as prose, which reads faster than labelled boxes. Lead with the current pain so the reader can judge priority without asking.
+- **Scope lists decisions, not tasks.** Each bullet states what will be true ("Secrets never expire", "State lives in a versioned bucket"), including the choices already made. This is where the useful detail goes.
+- **Out of scope prevents scope creep.** Name the adjacent things people will ask about. If nothing obvious is adjacent, leave the section out rather than inventing filler.
+- **Done when is checkable.** 2–5 bullets a person could verify end to end ("A test team is onboarded by a PR and removed again by a PR"), not goals ("Better onboarding").
+- **Short and plain.** Usually 100–250 words. Short declarative sentences, concrete names (repos, tools, components), the same term for the same thing throughout, no filler like "This ticket aims to...".
+- Ground every statement in what the user said or what you found. Don't invent metrics, customers, or decisions. If you can't write the problem paragraph without guessing the why, ask one quick question first. If scope decisions are genuinely open, say so in a bullet ("Retention policy: to decide") rather than picking one.
+- Extra detail for agents (implementation plan, file lists, logs) goes in a collapsible section at the very end:
 
   ```
   >>> Notes
   details...
   >>>
   ```
-
-If the user's request is too thin to write a real Business Context (you'd have to guess the why), ask one quick question rather than inventing it.
 
 ## 4. Create it
 

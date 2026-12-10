@@ -1,8 +1,8 @@
 {
   "name": "personal-skills",
   "version": "0.1.0",
-  "description": "Personal Claude Code skills: subagent coordination, spec review, Linear issues and PR announcements in Slack.",
+  "description": "Personal Claude Code skills: subagent coordination, spec review and Linear issues.",
   "author": { "name": "duy0611" },
   "repository": "https://github.com/duy0611/personal-skills",
-  "keywords": ["skills", "subagents", "linear", "slack"]
+  "keywords": ["skills", "subagents", "linear"]
 }

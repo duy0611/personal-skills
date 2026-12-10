@@ -5,7 +5,7 @@
     {
       "name": "personal-skills",
       "source": "./",
-      "description": "Personal Claude Code skills: subagent coordination, spec review, Linear issues and PR announcements in Slack."
+      "description": "Personal Claude Code skills: subagent coordination, spec review and Linear issues."
     }
   ]
 }
