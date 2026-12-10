@@ -1,0 +1,11 @@
+{
+  "name": "duy0611-skills",
+  "owner": { "name": "duy0611" },
+  "plugins": [
+    {
+      "name": "personal-skills",
+      "source": "./",
+      "description": "Personal Claude Code skills: subagent coordination, spec review, Linear issues and PR announcements in Slack."
+    }
+  ]
+}
