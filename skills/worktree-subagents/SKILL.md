@@ -1,6 +1,6 @@
 ---
 name: worktree-subagents
-description: Coordinate subagents by role, with each code- or doc-writing subagent working in its own git worktree, while the main session acts as chief. Planning and review go to Opus, implementation and code research to Sonnet, docs and small tasks to Haiku. Writers commit on their worktree branch, and the chief reviews and lands the work. Use this skill whenever you are about to delegate a code change, run several implementers in parallel, split a feature across agents, or hand edits to a subagent, even when the user only says "use subagents", "parallelize this", "have an agent implement X" or "fan this out" without mentioning worktrees. If the user wants the work on the current branch without worktrees, or the task depends on uncommitted changes, use branch-subagents instead.
+description: Coordinate subagents by role, with each code- or doc-writing subagent working in its own git worktree, while the main session acts as chief. Planning and review go to Opus, implementation and code research to Sonnet, docs and small tasks to Haiku. Writers commit on their worktree branch, and the chief reviews the work and lands it as clean, logical commits. Use this skill whenever you are about to delegate a code change, run several implementers in parallel, split a feature across agents, or hand edits to a subagent, even when the user only says "use subagents", "parallelize this", "have an agent implement X" or "fan this out" without mentioning worktrees. If the user wants the work on the current branch without worktrees, or the task depends on uncommitted changes, use branch-subagents instead.
 ---
 
 # Worktree subagents
@@ -56,7 +56,9 @@ Paste them in. Don't assume the agent will read them.>
 ## Done means
 - <verification commands that must pass, e.g. lint, test, build>
 - Commit on this worktree's branch using <Conventional Commits / project style>,
-  one logical change per commit. Do not push. Do not merge.
+  as curated logical commits: one per logical change, tests with the code they cover, no
+  "wip" or "fix previous commit" commits. A simple change is a single commit.
+  Do not push. Do not merge.
 
 ## Report back
 - Worktree path and branch name
@@ -84,14 +86,22 @@ When a writer reports back:
    git diff --stat <base>...<branch>
    ```
 2. For anything beyond a trivial change, dispatch an **Opus reviewer** (read-only, no worktree). Give it the branch name, the base, the goal from the original brief and the repo rules. Don't give it your opinion of the change, so its read isn't anchored on yours. Ask for concrete defects with file:line, ranked by severity.
-3. If changes are needed, send follow-ups to the same writer (SendMessage to its agent ID) so it keeps its context and worktree. Spawning a new writer loses both.
+3. If changes are needed, send follow-ups to the same writer (SendMessage to its agent ID) so it keeps its context and worktree. Spawning a new writer loses both. Ask it to fold each fix into the commit it belongs to (amend, or fixup and autosquash) rather than add a "fix review comments" commit. Rewriting is safe here because the branch is unpushed and hasn't landed.
+4. Check that the commits read well as history, not only that the final diff is right. If they are a trial-and-error dump, have the writer regroup them before landing.
 
 ## Landing
 
 Land branches one at a time, in dependency order. Re-check `git status` in the main tree first, because the user may have edited files meanwhile.
 
-- **User has asked for commits:** `git merge --ff-only <branch>` when possible, otherwise `git cherry-pick <base>..<branch>`. This keeps the writer's commit messages.
-- **User has not asked for commits (default):** `git merge --squash <branch>`. This brings the changes in as staged, uncommitted edits, so the user decides how to commit.
+The chief lands work as commits when it sees fit, without waiting to be asked. This covers local commits only: don't push or open a PR unless asked, and if the current branch is the default branch, create a branch first.
+
+A big PR made of clean, logical commits is easier to review at the final stage than one large diff: the history is clear, noise is isolated, and feedback can target one commit. This only holds when the commits are curated, not a raw dump of trial-and-error edits.
+
+Use common sense to choose between several commits and one:
+
+- **Several logical commits:** `git merge --ff-only <branch>` when possible, otherwise `git cherry-pick <base>..<branch>`. This keeps the writer's curated commits. Split when the work has parts a reviewer would want to read separately, such as a refactor and the feature built on it.
+- **One commit:** for a simple, straightforward change. If the branch has more than one commit, run `git merge --squash <branch>` and then `git commit` with a message in the project's style. Check first that the user has nothing staged, or their changes end up in that commit.
+- **User wants the work uncommitted:** `git merge --squash <branch>` and stop there. The changes stay staged for the user to commit.
 
 After each landing, run the project's verification (lint/test/build) **in the main tree**. A branch that passed alone can still break when combined with another.
 
@@ -103,14 +113,14 @@ Worktrees with no changes are removed automatically. Ones with commits remain. A
 
 ```sh
 git worktree remove <path>
-git branch -D <branch>   # -D because squash-merged branches look unmerged to git
+git branch -D <branch>   # -D because squashed or cherry-picked branches look unmerged to git
 ```
 
 Before removing, check that the worktree has no uncommitted leftovers (`git -C <path> status --short`). Never remove a worktree whose work hasn't landed or been explicitly discarded by the user.
 
 ## Reporting to the user
 
-Subagent reports aren't shown to the user. The chief relays what matters: what landed (or is staged), verification results with real output on failure, review findings that were fixed or left open, and decisions the user needs to make. State what was verified. If something was skipped, say so.
+Subagent reports aren't shown to the user. The chief relays what matters: what landed (sha + subject of each commit) or is staged, verification results with real output on failure, review findings that were fixed or left open, and decisions the user needs to make. State what was verified. If something was skipped, say so.
 
 ## When not to use this
 

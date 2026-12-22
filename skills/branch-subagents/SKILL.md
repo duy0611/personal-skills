@@ -1,6 +1,6 @@
 ---
 name: branch-subagents
-description: Coordinate subagents by role, with every subagent working directly in the current checkout and on the current branch, without worktrees, while the main session acts as chief. Planning and review go to Opus, implementation and code research to Sonnet, docs and small tasks to Haiku. Writers edit files in place and leave them uncommitted, and the chief reviews the combined diff. Use this skill whenever the user asks for subagents "on this branch", "in place", "without worktrees" or "no worktree", or when delegated work must build on uncommitted changes in the working tree. Prefer it over worktree-subagents in those cases, even if the user only says "use subagents" or "have an agent do X" while uncommitted work is in play.
+description: Coordinate subagents by role, with every subagent working directly in the current checkout and on the current branch, without worktrees, while the main session acts as chief. Planning and review go to Opus, implementation and code research to Sonnet, docs and small tasks to Haiku. Writers edit files in place and leave them uncommitted, and the chief reviews the combined diff and commits it as clean, logical commits. Use this skill whenever the user asks for subagents "on this branch", "in place", "without worktrees" or "no worktree", or when delegated work must build on uncommitted changes in the working tree. Prefer it over worktree-subagents in those cases, even if the user only says "use subagents" or "have an agent do X" while uncommitted work is in play.
 ---
 
 # Branch subagents (no worktrees)
@@ -59,11 +59,12 @@ Read-only for you: everything else. Other agents may be editing <files> right no
 
 ## Done means
 - <targeted verification for the owned files, e.g. `go test ./internal/foo/...`>
-- Leave all changes uncommitted.
+- Leave all changes uncommitted. The chief commits after review.
 
 ## Report back
 - Files changed (and anything created or deleted)
 - Verification commands run and their result (paste failures verbatim)
+- If the work has separable logical parts, which files belong to each
 - Anything you were unsure about, skipped, or think the chief should decide
 ```
 
@@ -91,13 +92,20 @@ Once all writers are done:
 
 ## Committing
 
-Leave everything uncommitted unless the user has asked for commits. When they have, the **chief** makes the commits, never the subagents. Stage only the agents' files with explicit paths (`git add <files>`, not `git add -A`), so the user's unrelated edits stay out. Use the project's commit style, one logical change per commit.
+The **chief** commits when it sees fit, without waiting to be asked. Subagents never commit. If the user says to leave the work uncommitted, do that instead. This covers local commits only: don't push or open a PR unless asked, and if the current branch is the default branch, create a branch first.
+
+A big PR made of clean, logical commits is easier to review at the final stage than one large diff: the history is clear, noise is isolated, and feedback can target one commit. This only holds when the commits are curated, not a raw dump of trial-and-error edits.
+
+- **Choose the number of commits with common sense.** Split when the work has parts a reviewer would want to read separately, such as a refactor, the feature built on it, and generated files. Keep a simple, straightforward change as one commit.
+- **Commit after review and verification**, so fixes go into the commit they belong to instead of trailing "fix review comments" commits. On long work, commit each logical part once it's finished and verified and no writer is still editing its files.
+- **Make each commit stand on its own.** Keep tests with the code they cover, order commits so each builds on the previous one, and use the project's commit style.
+- **Keep the user's edits out.** Stage explicit paths (`git add <files>`, not `git add -A`), then check `git diff --staged` before committing. If a file mixes agent edits with the user's own, or the user already had changes staged, and you can't separate them cleanly, ask the user.
 
 To discard a writer's work, ask the user before reverting anything. A file may mix agent edits with the user's own, and `git checkout -- <file>` would destroy both.
 
 ## Reporting to the user
 
-Subagent reports aren't shown to the user. The chief relays what matters: which files changed, verification results with real output on failure, review findings that were fixed or left open, and decisions the user needs to make. State what was verified. If something was skipped, say so.
+Subagent reports aren't shown to the user. The chief relays what matters: which files changed, the commits made (sha + subject), anything left uncommitted, verification results with real output on failure, review findings that were fixed or left open, and decisions the user needs to make. State what was verified. If something was skipped, say so.
 
 ## When not to use this
 
